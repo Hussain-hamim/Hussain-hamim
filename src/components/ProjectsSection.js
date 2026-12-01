@@ -190,6 +190,14 @@ export const projects = [
 
 export const mobileProjects = [
   {
+    title: 'Paw Refresh Lab',
+    description: 'A playful iOS prototype where a little hand grabs the menu and tugs it back into place.',
+    getImageSrc: () => '/demos/paw-refresh.jpg',
+    video: '/demos/paw-refresh.mp4',
+    link: 'https://github.com/Hussain-hamim/PawRefreshLab',
+    tags: ['iOS', 'SwiftUI', 'Metal'],
+  },
+  {
     title: 'ProveIt AI',
     description:
       'Finally get things done. ProveIt AI forces accountability with live picture proof, AI scanning, deadlines, and alarms until you prove it — or give up. Includes Coach Aura for relentless pressure coaching.',
@@ -435,10 +443,21 @@ export const ProjectCard = ({
   const media = (
     <div
       className={`project-preview-media relative w-full overflow-hidden ${
-        isCertificate ? 'aspect-[16/9]' : 'aspect-[40/21]'
+        project.video ? 'aspect-[4/3]' : isCertificate ? 'aspect-[16/9]' : 'aspect-[40/21]'
       }`}
     >
-      {project.embedUrl ? (
+      {project.video ? (
+        <video
+          src={project.video}
+          poster={project.getImageSrc()}
+          aria-label={`${project.title} demo`}
+          className='h-full w-full object-contain'
+          controls
+          muted
+          playsInline
+          preload='none'
+        />
+      ) : project.embedUrl ? (
         <ProjectPreview
           url={project.embedUrl}
           title={project.title}

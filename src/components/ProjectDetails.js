@@ -155,7 +155,18 @@ const ProjectDetails = () => {
         </div>
 
         {/* Hero Image */}
-        {imageSrc && (
+        {project.video ? (
+          <video
+            src={project.video}
+            poster={project.getImageSrc()}
+            aria-label={`${project.title} demo`}
+            className="w-full rounded-3xl"
+            controls
+            muted
+            playsInline
+            preload="none"
+          />
+        ) : imageSrc && (
           <div className="rounded-3xl overflow-hidden shadow-2xl border border-slate-200/50 bg-white relative">
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/20 via-transparent to-transparent z-10" />
             <img
