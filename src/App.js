@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import hoverPop from './assets/hover-pop.mp3';
 import Alert from './components/Alert';
 import Header from './components/Header';
 import LandingSection from './components/LandingSection';
@@ -64,6 +65,31 @@ function PortfolioPage({ locale }) {
   const isPashto = locale === 'ps';
   useScrollToHash();
 
+  const [soundsEnabled, setSoundsEnabled] = useState(false);
+  const hoverAudio = useRef(null);
+
+  const playHoverSound = () => {
+    const audio = hoverAudio.current ?? new Audio(hoverPop);
+    hoverAudio.current = audio;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  };
+
+  const toggleSounds = () => {
+    if (soundsEnabled) {
+      hoverAudio.current?.pause();
+    } else {
+      playHoverSound();
+    }
+    setSoundsEnabled(!soundsEnabled);
+  };
+
+  const handleLabelHover = (event) => {
+    if (soundsEnabled && event.pointerType !== 'touch') {
+      playHoverSound();
+    }
+  };
+
   useEffect(() => {
     document.documentElement.lang = isPashto ? 'ps' : 'en';
     document.documentElement.dir = isPashto ? 'rtl' : 'ltr';
@@ -72,9 +98,14 @@ function PortfolioPage({ locale }) {
   return (
     <main dir={isPashto ? 'rtl' : 'ltr'}>
       <Header locale={locale} />
-      <LandingSection locale={locale} />
+      <LandingSection
+        locale={locale}
+        onSocialHover={handleLabelHover}
+        soundsEnabled={soundsEnabled}
+        onToggleSounds={toggleSounds}
+      />
       <LazyWhenVisible eager fallback={<SectionFallback minHeight='80vh' />}>
-        <ProjectsSection locale={locale} />
+        <ProjectsSection locale={locale} onLabelHover={handleLabelHover} />
       </LazyWhenVisible>
       {isPashto ? (
         <LazyWhenVisible eager fallback={<SectionFallback minHeight='40vh' />}>

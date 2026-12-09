@@ -1,4 +1,5 @@
 import React, { lazy } from 'react';
+import FlipLabel from './FlipLabel';
 import OnDemandSticker from './OnDemandSticker';
 import { motion } from 'framer-motion';
 import {
@@ -396,7 +397,7 @@ const PreviewCta = ({ href, to, children, icon, className = '' }) => {
   const content = (
     <>
       {icon}
-      {children}
+      <FlipLabel>{children}</FlipLabel>
     </>
   );
 
@@ -428,6 +429,7 @@ export const ProjectCard = ({
   featuredMeta = null,
   isCertificate = false,
   priority = false,
+  onLabelHover,
 }) => {
   const tags = (project.tags || featuredMeta?.stack || []).slice(0, 3);
   const headline =
@@ -497,7 +499,7 @@ export const ProjectCard = ({
         <div className='flex flex-wrap items-center justify-between gap-2'>
           <span className='relative inline-flex items-center px-1.5 py-0.5 text-xs font-extrabold uppercase tracking-wide text-black sm:px-2 sm:text-[13px]'>
             <PaintStroke />
-            <span className='relative z-10'>{project.title}</span>
+            <span className='relative z-10' onPointerEnter={onLabelHover}>{project.title}</span>
           </span>
           {liveUrl ? (
             <PreviewCta
@@ -530,6 +532,7 @@ export const ProjectCard = ({
             {tags.map((tag) => (
               <span
                 key={tag}
+                onPointerEnter={onLabelHover}
                 className='text-[11px] font-medium leading-none text-ink-muted'
               >
                 {tag}
@@ -626,7 +629,7 @@ export const certificateDescriptionsPs = {
     'د ۲۰۲۴ اکتوبر کې بشپړ شو. د Meta لخوا تصدیق شوی Coursera کورس چې د React Native سره cross-platform موبايل پراختيا پکې ښودل شوې ده.',
 };
 
-const ProjectsSection = ({ locale = 'en' }) => {
+const ProjectsSection = ({ locale = 'en', onLabelHover }) => {
   const isPashto = locale === 'ps';
 
   const webProjects = isPashto
@@ -694,6 +697,7 @@ const ProjectsSection = ({ locale = 'en' }) => {
                   index={index}
                   isPashto={isPashto}
                   featured
+                  onLabelHover={onLabelHover}
                   featuredMeta={featuredMetaByTitle[project.title] || null}
                 />
               ))}
@@ -848,6 +852,7 @@ const ProjectsSection = ({ locale = 'en' }) => {
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
               {certificatesLocalized.map((project, index) => (
                 <ProjectCard
+                  onLabelHover={onLabelHover}
                   key={index}
                   project={project}
                   index={index}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import FlipLabel from './FlipLabel';
 import { Link, useLocation } from 'react-router-dom';
 import { Calendar, Menu, Moon, Sun, X } from 'lucide-react';
 import Button from './Button';
@@ -183,7 +184,7 @@ const Header = ({ locale = 'en', onVisibilityChange }) => {
             ? 'bg-[#D7FF00]/5 text-[#D7FF00]'
             : 'text-gray-300 hover:bg-white/[0.03] hover:text-[#D7FF00]'
       }`;
-      const content = <span className='relative z-10'>{item.label}</span>;
+      const content = <FlipLabel className='relative z-10'>{item.label}</FlipLabel>;
       if (item.type === 'link') {
         return (
           <Link
@@ -211,7 +212,7 @@ const Header = ({ locale = 'en', onVisibilityChange }) => {
     const cls = navClass(active);
     const inner = (
       <>
-        <span className='relative z-10'>{item.label}</span>
+        <FlipLabel className='relative z-10'>{item.label}</FlipLabel>
         <span
           className={`absolute inset-0 rounded-md opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${
             useLightNav

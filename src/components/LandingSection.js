@@ -1,7 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import OnDemandSticker from './OnDemandSticker';
 import { motion } from 'framer-motion';
-import { ArrowRight, ChevronDown, Eye, MessageSquare } from 'lucide-react';
+import { ArrowRight, ChevronDown, Eye, MessageSquare, Volume2, VolumeX } from 'lucide-react';
 import Button from './Button';
 import HeroProjectLink from './HeroProjectLink';
 import BranchBackground from './BranchBackground';
@@ -10,9 +10,33 @@ import { PEEL_VARIATIONS } from './peelDirections';
 import { useTheme } from '../context/themeContext';
 import { scrollToSection } from '../utils/sectionNavigation';
 import heroPortrait from '../asset/hsn3-hero.webp';
+import heroVideo from '../assets/hero-work-passage.mp4';
+import heroVideoPoster from '../assets/hero-work-passage.jpg';
+import heroNeonSkyline from '../assets/hero-neon-skyline.png';
+import heroRainyCity from '../assets/hero-rainy-city.png';
+import heroAmberCity from '../assets/hero-amber-city.png';
+import heroFogScene from '../assets/hero-fog-scene.jpg';
 import { getFeaturedBySlug } from '../data/featuredProjects';
 
 const ParticleLetter = lazy(() => import('./ParticleLetter'));
+
+const backgroundPreferenceKey = 'portfolio-hero-background';
+const heroBackgrounds = [
+  { id: 'neon', en: 'Neon skyline', ps: 'نیوني ښار', image: heroNeonSkyline, position: 'center bottom' },
+  { id: 'rain', en: 'Rainy skyline', ps: 'باراني ښار', image: heroRainyCity, position: 'center 47%' },
+  { id: 'amber', en: 'Amber city', ps: 'نارنجي ښار', image: heroAmberCity, position: 'center 56%' },
+  { id: 'fog', en: 'Wide fog scene', ps: 'پراخه لړه', image: heroFogScene, position: '57% 63%' },
+  { id: 'passage', en: 'Passage video', ps: 'د لارې ویډیو', image: heroVideoPoster, video: heroVideo },
+];
+
+function getInitialBackground() {
+  try {
+    const savedId = window.localStorage.getItem(backgroundPreferenceKey);
+    return heroBackgrounds.find((background) => background.id === savedId) ?? heroBackgrounds[0];
+  } catch {
+    return heroBackgrounds[0];
+  }
+}
 
 // Brand-inspired shades with enough contrast in each site theme.
 const projectLinkColors = {
@@ -63,12 +87,35 @@ function PaintedTextMorph({ words, color, transition }) {
   );
 }
 
-const LandingSection = ({ locale = 'en' }) => {
+const LandingSection = ({ locale = 'en', onSocialHover, soundsEnabled, onToggleSounds }) => {
   const isPashto = locale === 'ps';
   const { isDark } = useTheme();
   const [showParticles, setShowParticles] = useState(false);
   const [portraitFormed, setPortraitFormed] = useState(false);
   const [visitors, setVisitors] = useState(null);
+  const [playHeroVideo, setPlayHeroVideo] = useState(false);
+  const [heroBackground, setHeroBackground] = useState(getInitialBackground);
+
+  const changeHeroBackground = (event) => {
+    const selected = heroBackgrounds.find((background) => background.id === event.target.value);
+    if (!selected) return;
+
+    setHeroBackground(selected);
+    try {
+      window.localStorage.setItem(backgroundPreferenceKey, selected.id);
+    } catch {
+      // The selection still works when browser storage is unavailable.
+    }
+  };
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePlayback = () => setPlayHeroVideo(!motionPreference.matches);
+    updatePlayback();
+    motionPreference.addEventListener('change', updatePlayback);
+    return () => motionPreference.removeEventListener('change', updatePlayback);
+  }, []);
+
 
   useEffect(() => {
     let cancelled = false;
@@ -123,9 +170,7 @@ const LandingSection = ({ locale = 'en' }) => {
     headline: isPashto
       ? 'زه د سټارټ اپونو لپاره د AI پر بنسټ وېب او موبايل پروډکټونه جوړوم، له MVP څخه تر لانچ پورې.'
       : 'I build thoughtful products for people with an idea they care about.',
-    subline: isPashto
-      ? 'Full-Stack، موبايل پروګرامونه، او د AI اېجنټ سيستمونه چې په ژر وخت کې رښتينې پايلې راوړي.'
-      : 'I’m building IdeaHunt, Aegnis AI, and DevSync as side projects. I’ve also launched a few apps on the App Store and delivered many client projects across mobile and web.',
+    subline: 'Full-Stack، موبايل پروګرامونه، او د AI اېجنټ سيستمونه چې په ژر وخت کې رښتينې پايلې راوړي.',
     ctaSeeWork: isPashto ? 'زما کار وګورئ' : 'See what I make',
     ctaDropMessage: isPashto ? 'پیغام پریږدئ' : 'Say hello',
     morphWords: isPashto
@@ -137,16 +182,56 @@ const LandingSection = ({ locale = 'en' }) => {
     <section
       className='relative isolate w-full min-h-screen overflow-hidden px-4 transition-colors duration-300 md:px-8'
     >
+      <div className='hero-video-backdrop' aria-hidden='true'>
+        {heroBackground.video && playHeroVideo ? (
+          <video src={heroBackground.video} poster={heroBackground.image} autoPlay muted loop playsInline />
+        ) : (
+          <img
+            src={heroBackground.image}
+            style={{ objectPosition: heroBackground.position }}
+            alt=''
+            decoding='async'
+          />
+        )}
+      </div>
       <BranchBackground />
       <div className='relative z-10 mx-auto flex min-h-screen w-full max-w-4xl flex-col items-center justify-center gap-10 pb-16 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.5rem))] text-center md:flex-row md:items-center md:justify-center md:gap-12 lg:gap-16'>
-        {visitorLabel ? (
-          <div className='pointer-events-none absolute right-0 top-[max(5.25rem,calc(env(safe-area-inset-top)+4.75rem))] z-20 flex items-center gap-1.5 font-sans3 text-xs text-ink sm:text-sm'>
-            <Eye className='h-3.5 w-3.5 shrink-0 text-ink-muted sm:h-4 sm:w-4' aria-hidden />
-            <span className='tabular-nums' aria-label={`${visitorLabel} visitors`}>
-              {visitorLabel}
-            </span>
-          </div>
-        ) : null}
+        <div
+          dir='ltr'
+          className='absolute right-0 top-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] z-20 flex h-10 items-center gap-1 font-sans3 text-xs text-ink sm:h-11 sm:text-sm'
+        >
+          {onToggleSounds && (
+            <button
+              type='button'
+              aria-label={locale === 'ps' ? 'د هاور غږونه' : 'Hover sounds'}
+              aria-pressed={soundsEnabled}
+              onClick={onToggleSounds}
+              className='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink/75 hover:text-ink sm:h-11 sm:w-11'
+            >
+              {soundsEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            </button>
+          )}
+          <select
+            aria-label={isPashto ? 'د شالید انځور' : 'Hero background'}
+            value={heroBackground.id}
+            onChange={changeHeroBackground}
+            className='mr-2 h-8 max-w-36 cursor-pointer rounded-md border-0 bg-panel px-2 font-sans3 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
+          >
+            {heroBackgrounds.map((background) => (
+              <option key={background.id} value={background.id}>
+                {background[isPashto ? 'ps' : 'en']}
+              </option>
+            ))}
+          </select>
+          {visitorLabel && (
+            <div className='flex items-center gap-1.5'>
+              <Eye className='h-3.5 w-3.5 shrink-0 text-ink-muted sm:h-4 sm:w-4' aria-hidden />
+              <span className='tabular-nums' aria-label={`${visitorLabel} visitors`}>
+                {visitorLabel}
+              </span>
+            </div>
+          )}
+        </div>
         <div className='relative z-10 flex w-full min-w-0 flex-col items-start justify-center text-left [container-type:inline-size]'>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -211,15 +296,34 @@ const LandingSection = ({ locale = 'en' }) => {
                       {index === 2 ? ', and ' : index === 1 ? ', ' : ''}
                       <HeroProjectLink
                         project={project}
-                        className={`font-semibold underline decoration-current/40 underline-offset-4 transition-colors hover:decoration-current focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current ${projectLinkColors[slug]}`}
+                        className={`font-semibold transition-colors focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current [&_.flip-label>span]:underline [&_.flip-label>span]:decoration-current/40 [&_.flip-label>span]:underline-offset-4 hover:[&_.flip-label>span]:decoration-current ${projectLinkColors[slug]}`}
                       />
                     </React.Fragment>
                   );
                 })}
-                {' '}as side projects. I’ve also launched a few apps on the App Store
-                and delivered many client projects across mobile and web.
+                {' '}as side projects. I’ve also delivered client projects across mobile and web.
               </>
             )}
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.45, duration: 0.6 }}
+            className='mt-3 max-w-md font-sans3 text-sm leading-relaxed text-gray-600 dark:text-white/55 sm:text-base'
+          >
+            {isPashto
+              ? 'ما څو اپلېکېشنونه په App Store کې خپاره کړي دي. ما د '
+              : 'I’ve released a few apps on the App Store and co-founded '}
+            <a
+              href='https://radefysystems.com/'
+              className='font-semibold text-ink underline decoration-current/40 underline-offset-4 transition-colors hover:decoration-current'
+            >
+              Radefy Systems
+            </a>
+            {isPashto
+              ? ' په ګډه بنسټ اېښی، چې د وېب او موبايل لپاره سافټویر جوړوي.'
+              : ', a software studio that builds for web and mobile.'}
           </motion.p>
 
           <motion.div
@@ -291,12 +395,19 @@ const LandingSection = ({ locale = 'en' }) => {
           ) : (
             <div className='h-full w-full rounded-lg bg-panel/60' aria-hidden />
           )}
+          <div className='pointer-events-none absolute -right-2 top-1 z-10 rounded-md border border-black bg-[#D7FF00] px-2 py-1 font-sans3 text-[10px] font-normal leading-tight text-black shadow-[2px_2px_0_0_#000] md:right-0 md:top-[8%]'>
+            {isPashto ? 'سلام، ښه راغلاست!' : 'Hey, welcome!'}
+            <span
+              aria-hidden='true'
+              className='absolute -bottom-1 left-2.5 h-1.5 w-1.5 rotate-45 border-b border-r border-black bg-[#D7FF00]'
+            />
+          </div>
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45, duration: 0.5 }}
-          className='mt-4 flex items-center justify-center gap-2.5'
+          className='mt-4 flex flex-wrap items-center justify-center sm:gap-1'
         >
           {[
             { label: 'Email', href: 'mailto:mohammadhussainafghan83@gmail.com', img: require('../images/socials/email.webp') },
@@ -312,15 +423,16 @@ const LandingSection = ({ locale = 'en' }) => {
               target='_blank'
               rel='noopener noreferrer'
               aria-label={label}
-              className='group relative inline-flex h-5 w-5 items-center justify-center [filter:grayscale(0.55)]'
+              onPointerEnter={onSocialHover}
+              className='group relative inline-flex h-10 w-10 shrink-0 items-center justify-center [filter:grayscale(0.55)] sm:h-11 sm:w-11'
             >
               <span className='pointer-events-none absolute -top-7 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 font-sans3 text-[10px] font-medium text-surface opacity-0 transition-opacity duration-150 group-hover:opacity-100'>
                 {label}
               </span>
               <OnDemandSticker
                 image={img}
-                imageWidth={20}
-                imageHeight={20}
+                imageWidth={28}
+                imageHeight={28}
                 hoverPeel={48}
                 pressPeel={70}
                 curlRotation={PEEL_VARIATIONS[index % PEEL_VARIATIONS.length]}

@@ -1,4 +1,5 @@
 import React from 'react';
+import FlipLabel from './FlipLabel';
 
 const SIZE = {
   xs: {
@@ -34,7 +35,7 @@ const VARIANT = {
 
 /**
  * Neo-brutalist pill button — lime (#D7FF00) face, hard black border + offset shadow.
- * Hover: icon spins and label fades up together on button hover.
+ * Hover: icon spins and label flips on hover.
  */
 export default function Button({
   as,
@@ -67,20 +68,6 @@ export default function Button({
     </span>
   ) : null;
 
-  const label = (
-    <span className='relative z-[1] inline-flex overflow-hidden'>
-      <span className='inline-block transition-all duration-300 ease-out group-hover/btn:-translate-y-full group-hover/btn:opacity-0'>
-        {children}
-      </span>
-      <span
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-0 inline-flex items-center justify-center translate-y-full opacity-0 transition-all duration-300 ease-out group-hover/btn:translate-y-0 group-hover/btn:opacity-100'
-      >
-        {children}
-      </span>
-    </span>
-  );
-
   const sharedClass = [
     'group/btn inline-flex items-center justify-center rounded-full font-sans3 font-bold uppercase tracking-wide',
     'transition-[transform,box-shadow,background-color] duration-150 ease-out',
@@ -97,7 +84,7 @@ export default function Button({
   const content = (
     <>
       {icon && iconPosition === 'left' ? iconNode : null}
-      {label}
+      <FlipLabel className='relative z-[1]'>{children}</FlipLabel>
       {icon && iconPosition === 'right' ? iconNode : null}
     </>
   );

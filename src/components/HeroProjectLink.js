@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink } from 'lucide-react';
+import FlipLabel from './FlipLabel';
+
 export default function HeroProjectLink({ project, className }) {
   const linkRef = useRef(null);
   const closeTimer = useRef(null);
@@ -74,7 +76,7 @@ export default function HeroProjectLink({ project, className }) {
         onFocus={open}
         onBlur={scheduleClose}
       >
-        {project.title}
+        <FlipLabel>{project.title}</FlipLabel>
       </a>
       {position && createPortal(
         <a

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
+import FlipLabel from '../components/FlipLabel';
 
 const ASSETS = `${process.env.PUBLIC_URL}/touch-some-grass`;
 const TRACKS = [
@@ -130,7 +131,7 @@ export default function MeadowSound() {
       >
         {active ? <Volume2 size={17} strokeWidth={1.6} aria-hidden='true' /> : <VolumeX size={17} strokeWidth={1.6} aria-hidden='true' />}
         <span aria-live='polite'>
-          {status === 'loading' ? 'Loading…' : status === 'error' ? 'Try sound' : active ? 'Sound on' : 'Sound off'}
+          <FlipLabel>{status === 'loading' ? 'Loading…' : status === 'error' ? 'Try sound' : active ? 'Sound on' : 'Sound off'}</FlipLabel>
         </span>
       </button>
     </>

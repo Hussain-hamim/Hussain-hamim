@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import FlipLabel from './FlipLabel';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Calendar, MessageSquare } from 'lucide-react';
@@ -91,7 +92,7 @@ const AllProjectsPage = () => {
                   : 'group-hover:-translate-x-0.5'
               }`}
             />
-            <span>{isPashto ? 'کور ته ورګرځه' : 'Back to home'}</span>
+            <FlipLabel>{isPashto ? 'کور ته ورګرځه' : 'Back to home'}</FlipLabel>
           </Link>
           <span className='text-[10px] font-mono uppercase tracking-[0.25em] text-ink/40'>
             {isPashto ? 'ټولې پروژې' : 'All projects'}

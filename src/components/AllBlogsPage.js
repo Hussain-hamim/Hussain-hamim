@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import FlipLabel from './FlipLabel';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
@@ -40,7 +41,7 @@ const AllBlogsPage = () => {
                   : 'group-hover:-translate-x-0.5'
               }`}
             />
-            <span>{isPashto ? 'کور ته ورګرځه' : 'Back to home'}</span>
+            <FlipLabel>{isPashto ? 'کور ته ورګرځه' : 'Back to home'}</FlipLabel>
           </Link>
           <span className='text-[10px] font-mono uppercase tracking-[0.25em] text-ink/40'>
             {isPashto ? 'ټول بلاګونه' : 'All blogs'}

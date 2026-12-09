@@ -1,4 +1,5 @@
-import React, { useLayoutEffect } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import FlipLabel from './FlipLabel';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -8,7 +9,10 @@ import {
   MessageSquare,
   Moon,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import hoverPop from '../assets/hover-pop.mp3';
 import {
   featuredProjects,
   getFeaturedBySlug,
@@ -74,6 +78,8 @@ const CaseStudyPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { isDark, toggleTheme, isThemeAnimating } = useTheme();
+  const [techSoundsEnabled, setTechSoundsEnabled] = useState(false);
+  const hoverAudio = useRef(null);
   const project = getFeaturedBySlug(slug);
   const bookingUrl = (
     process.env.REACT_APP_BOOKING_URL || DEFAULT_CAL_BOOKING_URL
@@ -88,6 +94,22 @@ const CaseStudyPage = () => {
   const goToContact = (e) => {
     e.preventDefault();
     navigate('/#contactme-section');
+  };
+
+  const playTechSound = () => {
+    const audio = hoverAudio.current ?? new Audio(hoverPop);
+    hoverAudio.current = audio;
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  };
+
+  const toggleTechSounds = () => {
+    if (techSoundsEnabled) {
+      hoverAudio.current?.pause();
+    } else {
+      playTechSound();
+    }
+    setTechSoundsEnabled(!techSoundsEnabled);
   };
 
   if (!project) {
@@ -117,7 +139,7 @@ const CaseStudyPage = () => {
                   to={`/case-study/${p.slug}`}
                   className='underline decoration-accent/40 underline-offset-4 hover:text-ink'
                 >
-                  {p.title}
+                  <FlipLabel>{p.title}</FlipLabel>
                 </Link>
               </span>
             ))}
@@ -152,7 +174,7 @@ const CaseStudyPage = () => {
             className='group inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-ink'
           >
             <ArrowLeft className='h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5' />
-            <span>Back to portfolio</span>
+            <FlipLabel>Back to portfolio</FlipLabel>
           </Link>
           <div className='flex items-center gap-3'>
             <span className='hidden text-[10px] font-mono uppercase tracking-[0.25em] text-ink/40 sm:inline'>
@@ -201,10 +223,25 @@ const CaseStudyPage = () => {
                   <span
                     key={s}
                     className='rounded-full border border-line/60 bg-panel px-3 py-1 text-xs font-semibold text-ink/75'
+                    onPointerEnter={(event) => {
+                      if (techSoundsEnabled && event.pointerType !== 'touch') {
+                        playTechSound();
+                      }
+                    }}
                   >
                     {s}
                   </span>
                 ))}
+                <button
+                  type='button'
+                  aria-label='Tech tag sounds'
+                  aria-pressed={techSoundsEnabled}
+                  title={techSoundsEnabled ? 'Mute tech tag sounds' : 'Enable tech tag sounds'}
+                  onClick={toggleTechSounds}
+                  className='inline-flex size-7 items-center justify-center self-center rounded-full border border-line/60 bg-panel text-ink/75 hover:text-ink'
+                >
+                  {techSoundsEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                </button>
               </div>
             ) : null}
             {project.live ? (
@@ -374,7 +411,7 @@ const CaseStudyPage = () => {
                   to={`/case-study/${p.slug}`}
                   className='rounded-full border border-line/60 bg-panel px-3.5 py-1.5 text-xs font-semibold text-ink/75 transition-colors hover:border-ink/30 hover:text-ink'
                 >
-                  {p.title}
+                  <FlipLabel>{p.title}</FlipLabel>
                 </Link>
               ))}
             </div>
